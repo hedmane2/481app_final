@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Eco-Impact Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+        .progress-transition { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 min-h-screen py-10 px-4">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <div class="inline-block p-3 bg-emerald-100 rounded-full mb-4">
+                <i class="fas fa-leaf text-emerald-600 text-2xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-slate-800 mb-2">AI Environmental Footprint</h1>
+            <p class="text-slate-600 max-w-lg mx-auto">
+                Compare the energy and water consumption of AI inferences against common agricultural products.
+            </p>
+        </header>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- Input Section -->
+            <div class="md:col-span-1 space-y-6">
+                <div class="glass-card p-6 rounded-2xl shadow-sm">
+                    <h2 class="text-lg font-semibold text-slate-700 mb-4 flex items-center">
+                        <i class="fas fa-sliders-h mr-2 text-emerald-500"></i> Parameters
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">Number of AI Prompts</label>
+                            <input type="number" id="promptCount" value="100" min="1" 
+                                class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">Compare Against</label>
+                            <select id="foodItem" class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none appearance-none cursor-pointer">
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-slate-100">
+                        <p class="text-xs text-slate-400 italic">
+                            *AI data based on Google's median inference metrics (approx. 2.9Wh energy & 11ml water per prompt).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="md:col-span-2 space-y-6">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-sky-400">
+                        <p class="text-xs font-bold text-sky-600 uppercase tracking-wider">Total Water Usage</p>
+                        <p class="text-2xl font-bold text-slate-800" id="totalWaterText">0 L</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-amber-400">
+                        <p class="text-xs font-bold text-amber-600 uppercase tracking-wider">Total Energy Usage</p>
+                        <p class="text-2xl font-bold text-slate-800" id="totalEnergyText">0 kWh</p>
+                    </div>
+                </div>
+
+                <!-- Comparison Visualizer -->
+                <div class="glass-card p-8 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-bold text-slate-800 mb-8 flex justify-between items-center">
+                        The "Equivalence" Score
+                        <span id="comparisonLabel" class="text-sm font-normal bg-slate-100 px-3 py-1 rounded-full text-slate-600">vs. Single Almond</span>
+                    </h3>
+
+                    <!-- Water Comparison -->
+                    <div class="mb-10">
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-sm font-semibold text-slate-700">Water Footprint</span>
+                            <span class="text-xs text-slate-500" id="waterPercentLabel">0% of item</span>
+                        </div>
+                        <div class="h-4 w-full bg-slate-100 rounded-full overflow-hidden flex">
+                            <div id="waterBar" class="progress-transition h-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.5)]"></div>
+                        </div>
+                        <p class="text-sm mt-3 text-slate-600" id="waterDescription"></p>
+                    </div>
+
+                    <!-- Energy Comparison -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-sm font-semibold text-slate-700">Energy Footprint</span>
+                            <span class="text-xs text-slate-500" id="energyPercentLabel">0% of item</span>
+                        </div>
+                        <div class="h-4 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div id="energyBar" class="progress-transition h-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.5)]"></div>
+                        </div>
+                        <p class="text-sm mt-3 text-slate-600" id="energyDescription"></p>
+                    </div>
+                </div>
+
+                <!-- Fun Fact -->
+                <div class="bg-emerald-600 rounded-2xl p-6 text-white shadow-xl shadow-emerald-100 flex items-center space-x-4">
+                    <div class="text-3xl opacity-80">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <p class="text-emerald-100 text-xs font-bold uppercase mb-1 text-opacity-80">Did you know?</p>
+                        <p class="text-sm leading-relaxed" id="dynamicFact">
+                            Generating 1,000 prompts uses roughly the same energy as a typical smartphone charge!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATA CONSTANTS
+        // AI Median Stats (Inference)
+        // Source: Based on 0.0029 kWh (2.9Wh) and approx 11ml of water per prompt (Industry median)
+        const AI_ENERGY_PER_PROMPT = 0.0029; // kWh
+        const AI_WATER_PER_PROMPT = 0.011;   // Liters
+
+        // Food Footprint Data (Approximate Agricultural/Processing Totals)
+        const FOOD_DATA = {
+            almond: { name: "Single Almond", water: 4.16, energy: 0.02 },
+            apple: { name: "Apple", water: 70, energy: 0.05 },
+            cheeze_it: { name: "Cheeze-Its (Handful)", water: 2.5, energy: 0.04 },
+            corn_tortilla: { name: "Corn Tortilla", water: 20, energy: 0.1 },
+            chocolate: { name: "Chocolate Bar (100g)", water: 1700, energy: 1.5 },
+            pasta: { name: "Pasta (Serving)", water: 180, energy: 0.4 },
+            bread: { name: "Slice of Bread", water: 40, energy: 0.1 },
+            chicken_fingers: { name: "Chicken Fingers (3)", water: 500, energy: 1.2 },
+            butter: { name: "Stick of Butter", water: 900, energy: 0.8 },
+            lasagna: { name: "Stouffer’s Frozen Lasagna", water: 1200, energy: 2.5 },
+            hamburger: { name: "Hamburger", water: 2400, energy: 7.0 }
+        };
+
+        // UI ELEMENTS
+        const promptInput = document.getElementById('promptCount');
+        const foodSelect = document.getElementById('foodItem');
+        const totalWaterText = document.getElementById('totalWaterText');
+        const totalEnergyText = document.getElementById('totalEnergyText');
+        const comparisonLabel = document.getElementById('comparisonLabel');
+        const waterBar = document.getElementById('waterBar');
+        const energyBar = document.getElementById('energyBar');
+        const waterPercentLabel = document.getElementById('waterPercentLabel');
+        const energyPercentLabel = document.getElementById('energyPercentLabel');
+        const waterDescription = document.getElementById('waterDescription');
+        const energyDescription = document.getElementById('energyDescription');
+        const dynamicFact = document.getElementById('dynamicFact');
+
+        // Initialize Select Menu
+        function init() {
+            Object.keys(FOOD_DATA).forEach(key => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = FOOD_DATA[key].name;
+                foodSelect.appendChild(opt);
+            });
+            calculate();
+        }
+
+        function calculate() {
+            const count = parseFloat(promptInput.value) || 0;
+            const itemKey = foodSelect.value;
+            const item = FOOD_DATA[itemKey];
+
+            // AI Totals
+            const totalEnergy = count * AI_ENERGY_PER_PROMPT;
+            const totalWater = count * AI_WATER_PER_PROMPT;
+
+            // Update Header Stats
+            totalWaterText.innerText = totalWater >= 1 ? `${totalWater.toFixed(2)} L` : `${(totalWater * 1000).toFixed(0)} ml`;
+            totalEnergyText.innerText = `${totalEnergy.toFixed(3)} kWh`;
+            comparisonLabel.innerText = `vs. 1 ${item.name}`;
+
+            // Calculate Percentages for Bars
+            const waterPct = Math.min((totalWater / item.water) * 100, 100);
+            const energyPct = Math.min((totalEnergy / item.energy) * 100, 100);
+
+            // Update Bars
+            waterBar.style.width = `${waterPct}%`;
+            energyBar.style.width = `${energyPct}%`;
+
+            // Update Labels
+            waterPercentLabel.innerText = `${((totalWater / item.water) * 100).toFixed(1)}% of item cost`;
+            energyPercentLabel.innerText = `${((totalEnergy / item.energy) * 100).toFixed(1)}% of item cost`;
+
+            // Update Descriptions
+            const waterEq = (totalWater / item.water).toFixed(2);
+            waterDescription.innerHTML = `Your prompts use as much water as <strong>${waterEq}</strong> ${item.name}(s).`;
+            
+            const energyEq = (totalEnergy / item.energy).toFixed(2);
+            energyDescription.innerHTML = `Your prompts use the energy equivalent of <strong>${energyEq}</strong> ${item.name}(s).`;
+
+            // Dynamic Fact Update
+            updateFact(count, totalWater, totalEnergy);
+        }
+
+        function updateFact(count, water, energy) {
+            if (count < 50) {
+                dynamicFact.innerText = "Small scale! Your usage is negligible compared to global agriculture.";
+            } else if (energy > 5) {
+                dynamicFact.innerText = `That's a lot of queries! You've used enough energy to run a 100W lightbulb for ${ (energy / 0.1).toFixed(0) } hours.`;
+            } else {
+                dynamicFact.innerText = `To offset the water used for these prompts, you would need to save about ${ (water * 2).toFixed(1) } standard 500ml water bottles.`;
+            }
+        }
+
+        // Listeners
+        promptInput.addEventListener('input', calculate);
+        foodSelect.addEventListener('change', calculate);
+
+        init();
+    </script>
+</body>
+</html>
